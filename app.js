@@ -112,7 +112,7 @@ function cartao(p) {
     return a;
   };
   if (c.zap) {
-    const msg = encodeURIComponent(`Olá! Encontrei seu contato no Aqui Tem Salvador (${p.funcao}).`);
+    const msg = encodeURIComponent(`Olá! Encontrei seu contato no Aqui Tem Salvador (${p.funcao}) https://eduardogrigorio.github.io/aqui-tem-salvador/`);
     const a = link("WhatsApp", `https://wa.me/${c.zap}?text=${msg}`, "zap");
     a.target = "_blank";
     a.rel = "noopener noreferrer";
