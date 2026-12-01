@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aqui Tem Salvador: buscador de profissionais</title>
+<meta name="description" content="Encontre profissionais em Salvador por especialidade e fale direto por WhatsApp ou telefone.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo wrap">
+  <a class="marca" href="./"><img src="logo.svg" alt="" width="40" height="40"><span>aqui tem <b>Salvador</b></span></a>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1><span>Precisa de um serviço?</span> <strong>Aqui tem.</strong></h1>
+      <p>Escolha a especialidade e fale direto com o profissional.</p>
+      <form class="filtros" id="filtros" role="search">
+        <label>Buscar
+          <input id="busca" type="search" placeholder="Nome ou serviço, ex.: pintor" autocomplete="off">
+        </label>
+        <label>Categoria
+          <select id="categoria"><option value="">Todas as categorias</option></select>
+        </label>
+        <label>Especialidade
+          <select id="especialidade"><option value="">Todas as especialidades</option></select>
+        </label>
+        <button type="button" id="limpar">Limpar filtros</button>
+      </form>
+    </div>
+  </section>
+  <section class="wrap resultados">
+    <nav id="atalhos" class="atalhos" aria-label="Categorias"></nav>
+    <p id="status" class="status" role="status">Carregando a lista de profissionais…</p>
+    <div id="lista"></div>
+    <noscript><p>Ative o JavaScript para ver a lista de profissionais.</p></noscript>
+  </section>
+</main>
+<footer class="wrap">
+  <p>Aqui Tem Salvador apenas reúne contatos. Não verificamos nem garantimos os serviços: peça referências e combine preço antes de contratar.</p>
+  <p>Para corrigir ou remover um contato, fale com o responsável pela lista.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

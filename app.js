@@ -1,0 +1,166 @@
+// Base de dados: planilha Google (precisa estar como "qualquer pessoa com o link pode ler").
+const PLANILHA_ID = "1AX96gAjMSfEV1EvBvMt38_6pv-PEqmiUCEk4KDe_WBY";
+const ABA = "Contatos";
+
+const $ = (id) => document.getElementById(id);
+const busca = $("busca"), categoria = $("categoria"), especialidade = $("especialidade");
+let dados = [];
+
+const normalizar = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const unicos = (lista) => [...new Set(lista)].filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+function el(tag, texto, classe) {
+  const no = document.createElement(tag);
+  if (texto) no.textContent = texto;
+  if (classe) no.className = classe;
+  return no;
+}
+
+// Classifica o número para só oferecer links que fazem sentido.
+function contato(telefone) {
+  const d = telefone.replace(/\D/g, "");
+  if (d.length === 11 && d[2] === "9") return { tel: "+55" + d, zap: "55" + d };
+  if (d.length === 10 && /[2-5]/.test(d[2])) return { tel: "+55" + d };
+  return {};
+}
+
+// A consulta usa JSONP, o formato que o Google aceita a partir de qualquer site.
+function carregar() {
+  $("status").textContent = "Carregando a lista de profissionais…";
+  $("lista").replaceChildren();
+  const script = document.createElement("script");
+  const limite = setTimeout(falhou, 15000);
+  window.atsDados = (resposta) => {
+    clearTimeout(limite);
+    script.remove();
+    try {
+      if (resposta.status === "error") throw new Error("consulta recusada");
+      dados = converter(resposta.table);
+      if (!dados.length) throw new Error("planilha vazia");
+    } catch (e) { return falhou(); }
+    iniciar();
+  };
+  script.onerror = () => { clearTimeout(limite); falhou(); };
+  script.src = `https://docs.google.com/spreadsheets/d/${PLANILHA_ID}/gviz/tq?tqx=responseHandler:atsDados&headers=1&sheet=${encodeURIComponent(ABA)}&_=${Date.now()}`;
+  document.body.appendChild(script);
+}
+
+function converter(tabela) {
+  const colunas = tabela.cols.map((c) => normalizar(c.label || ""));
+  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao"].map((n) => colunas.indexOf(n));
+  if (posicao.slice(0, 4).includes(-1)) throw new Error("colunas não encontradas");
+  return tabela.rows.map((linha) => {
+    const [cat, funcao, nome, telefone, obs] = posicao.map((i) => {
+      const celula = i < 0 ? null : linha.c[i];
+      return celula ? String(celula.f ?? celula.v ?? "").trim() : "";
+    });
+    return { cat, funcao, nome, telefone, obs, indice: normalizar([cat, funcao, nome, obs].join(" ")) };
+  }).filter((p) => p.nome);
+}
+
+function falhou() {
+  const caixa = el("div", "", "erro");
+  const botao = el("button", "Tentar de novo");
+  botao.type = "button";
+  botao.onclick = carregar;
+  caixa.append(el("p", "Confira sua conexão e tente de novo."), botao);
+  $("status").textContent = "Não foi possível carregar a lista.";
+  $("lista").replaceChildren(caixa);
+}
+
+function opcoes(select, rotulo, valores, atual) {
+  select.replaceChildren(new Option(rotulo, ""), ...valores.map((v) => new Option(v, v)));
+  select.value = valores.includes(atual) ? atual : "";
+}
+
+function atualizarEspecialidades(atual) {
+  const base = dados.filter((p) => !categoria.value || p.cat === categoria.value);
+  opcoes(especialidade, "Todas as especialidades", unicos(base.map((p) => p.funcao)), atual);
+}
+
+function iniciar() {
+  const url = new URLSearchParams(location.search);
+  const categorias = unicos(dados.map((p) => p.cat));
+  opcoes(categoria, "Todas as categorias", categorias, url.get("categoria"));
+  atualizarEspecialidades(url.get("especialidade"));
+  $("atalhos").replaceChildren(...["", ...categorias].map((c) => {
+    const b = el("button", c || "Todas");
+    b.type = "button";
+    b.dataset.categoria = c;
+    b.onclick = () => { categoria.value = c; atualizarEspecialidades(""); mostrar(); };
+    return b;
+  }));
+  mostrar();
+}
+
+function cartao(p) {
+  const item = el("li", "", "pessoa");
+  item.append(el("h3", p.nome));
+  if (p.obs) item.append(el("p", p.obs, "obs"));
+  item.append(el("p", p.telefone || "Sem telefone", "fone"));
+  const c = contato(p.telefone);
+  if (!c.tel) {
+    if (p.telefone) item.append(el("p", "Número incompleto: confirme antes de ligar.", "aviso"));
+    return item;
+  }
+  const acoes = el("div", "", "acoes");
+  const link = (texto, href, classe) => {
+    const a = el("a", texto, classe);
+    a.href = href;
+    a.setAttribute("aria-label", `${texto}: ${p.nome}, ${p.funcao}`);
+    acoes.append(a);
+    return a;
+  };
+  if (c.zap) {
+    const msg = encodeURIComponent(`Olá! Encontrei seu contato no Aqui Tem Salvador (${p.funcao}).`);
+    const a = link("WhatsApp", `https://wa.me/${c.zap}?text=${msg}`, "zap");
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+  link("Ligar", `tel:${c.tel}`);
+  item.append(acoes);
+  return item;
+}
+
+function mostrar() {
+  if (!dados.length) return;
+  const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
+  const filtrados = dados.filter((p) =>
+    (!categoria.value || p.cat === categoria.value) &&
+    (!especialidade.value || p.funcao === especialidade.value) &&
+    termos.every((t) => p.indice.includes(t)));
+
+  const grupos = new Map();
+  for (const p of filtrados) {
+    const chave = JSON.stringify([p.cat, p.funcao]);
+    if (!grupos.has(chave)) grupos.set(chave, []);
+    grupos.get(chave).push(p);
+  }
+  $("lista").replaceChildren(...[...grupos.values()].map((pessoas) => {
+    const secao = el("section", "", "grupo");
+    const titulo = el("h2", pessoas[0].funcao);
+    titulo.append(el("small", pessoas[0].cat));
+    const grade = el("ul", "", "grade");
+    grade.append(...pessoas.map(cartao));
+    secao.append(titulo, grade);
+    return secao;
+  }));
+
+  const n = filtrados.length;
+  $("status").textContent = n
+    ? `${n} ${n === 1 ? "contato encontrado" : "contatos encontrados"}`
+    : "Nenhum contato encontrado. Tente outro termo ou limpe os filtros.";
+  for (const b of $("atalhos").children) b.setAttribute("aria-pressed", b.dataset.categoria === categoria.value);
+
+  const url = new URLSearchParams();
+  if (categoria.value) url.set("categoria", categoria.value);
+  if (especialidade.value) url.set("especialidade", especialidade.value);
+  history.replaceState(null, "", url.size ? `?${url}` : location.pathname);
+}
+
+busca.addEventListener("input", mostrar);
+especialidade.addEventListener("change", mostrar);
+categoria.addEventListener("change", () => { atualizarEspecialidades(""); mostrar(); });
+$("filtros").addEventListener("submit", (e) => e.preventDefault());
+$("limpar").addEventListener("click", () => { busca.value = ""; categoria.value = ""; atualizarEspecialidades(""); mostrar(); });
+carregar();

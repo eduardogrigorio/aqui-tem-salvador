@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aqui Tem Salvador">
+  <rect width="64" height="64" rx="14" fill="#0d0d0d"/>
+  <path d="M32 5C20.4 5 11 14.2 11 25.6 11 40 32 59 32 59s21-19 21-33.400C53 14.2 43.600 5 32 5Z" fill="#f47b20"/>
+  <circle cx="30" cy="23" r="9.500" fill="none" stroke="#0d0d0d" stroke-width="4"/>
+  <path d="m37 30 7 7" stroke="#0d0d0d" stroke-width="4.500" stroke-linecap="round"/>
+</svg>
