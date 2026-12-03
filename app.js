@@ -2,6 +2,10 @@
 const PLANILHA_ID = "1AX96gAjMSfEV1EvBvMt38_6pv-PEqmiUCEk4KDe_WBY";
 const ABA = "Contatos";
 
+// Contador de cliques (Google Apps Script do dono). Vazio = contador desligado.
+// Registra só: data/hora, tipo (whatsapp/ligar), profissional, função e categoria. Nada do visitante.
+const CONTADOR_URL = "";
+
 const $ = (id) => document.getElementById(id);
 const busca = $("busca"), categoria = $("categoria"), especialidade = $("especialidade");
 let dados = [];
@@ -93,6 +97,13 @@ function iniciar() {
   mostrar();
 }
 
+function registrarClique(tipo, p) {
+  if (!CONTADOR_URL || !navigator.sendBeacon) return;
+  try {
+    navigator.sendBeacon(CONTADOR_URL, JSON.stringify({ tipo, nome: p.nome, funcao: p.funcao, categoria: p.cat }));
+  } catch (e) { /* o contato abre normalmente mesmo se o registro falhar */ }
+}
+
 function cartao(p) {
   const item = el("li", "", "pessoa");
   item.append(el("h3", p.nome));
@@ -112,12 +123,15 @@ function cartao(p) {
     return a;
   };
   if (c.zap) {
-    const msg = encodeURIComponent(`Olá, ${p.nome}! Encontrei seu contato no Aqui Tem Salvador https://eduardogrigorio.github.io/aqui-tem-salvador/ plataforma de publicação de produtos e serviços.`);
+    // A mensagem pronta mostra ao profissional que o cliente veio do Aqui Tem Salvador.
+    const servico = p.funcao ? ` Preciso de um serviço de ${p.funcao.toLowerCase()}.` : "";
+    const msg = encodeURIComponent(`Olá, ${p.nome}! Vi seu contato no *Aqui Tem Salvador* (aquitemsalvador.com.br).${servico}`);
     const a = link("WhatsApp", `https://wa.me/${c.zap}?text=${msg}`, "zap");
     a.target = "_blank";
     a.rel = "noopener noreferrer";
+    a.addEventListener("click", () => registrarClique("whatsapp", p));
   }
-  link("Ligar", `tel:${c.tel}`);
+  link("Ligar", `tel:${c.tel}`).addEventListener("click", () => registrarClique("ligar", p));
   item.append(acoes);
   return item;
 }
