@@ -10,6 +10,8 @@ const CONTADOR_URL = CONFIG.SCRIPT_URL || "";
 const $ = (id) => document.getElementById(id);
 const busca = $("busca"), categoria = $("categoria"), especialidade = $("especialidade");
 let dados = [];
+const POR_PAGINA = 12; // a página não fica infinita no celular
+let limite = POR_PAGINA;
 
 const normalizar = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const unicos = (lista) => [...new Set(lista)].filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -92,7 +94,7 @@ function iniciar() {
     const b = el("button", c || "Todas");
     b.type = "button";
     b.dataset.categoria = c;
-    b.onclick = () => { categoria.value = c; atualizarEspecialidades(""); mostrar(); };
+    b.onclick = () => { categoria.value = c; atualizarEspecialidades(""); limite = POR_PAGINA; mostrar(); };
     return b;
   }));
   mostrar();
@@ -161,8 +163,9 @@ function mostrar() {
     (!especialidade.value || p.funcao === especialidade.value) &&
     termos.every((t) => p.indice.includes(t)));
 
+  const visiveis = filtrados.slice(0, limite);
   const grupos = new Map();
-  for (const p of filtrados) {
+  for (const p of visiveis) {
     const chave = JSON.stringify([p.cat, p.funcao]);
     if (!grupos.has(chave)) grupos.set(chave, []);
     grupos.get(chave).push(p);
@@ -178,8 +181,14 @@ function mostrar() {
   }));
 
   const n = filtrados.length;
+  if (n > visiveis.length) {
+    const mais = el("button", `Mostrar mais (${n - visiveis.length} restantes)`, "mais");
+    mais.type = "button";
+    mais.onclick = () => { limite += POR_PAGINA; mostrar(); };
+    $("lista").append(mais);
+  }
   $("status").textContent = n
-    ? `${n} ${n === 1 ? "contato encontrado" : "contatos encontrados"}`
+    ? `${n} ${n === 1 ? "contato encontrado" : "contatos encontrados"}${n > visiveis.length ? `, mostrando ${visiveis.length}` : ""}`
     : "Nenhum contato encontrado. Tente outro termo ou limpe os filtros.";
   for (const b of $("atalhos").children) b.setAttribute("aria-pressed", b.dataset.categoria === categoria.value);
 
@@ -189,9 +198,10 @@ function mostrar() {
   history.replaceState(null, "", url.size ? `?${url}` : location.pathname);
 }
 
-busca.addEventListener("input", mostrar);
-especialidade.addEventListener("change", mostrar);
-categoria.addEventListener("change", () => { atualizarEspecialidades(""); mostrar(); });
+const filtrar = () => { limite = POR_PAGINA; mostrar(); };
+busca.addEventListener("input", filtrar);
+especialidade.addEventListener("change", filtrar);
+categoria.addEventListener("change", () => { atualizarEspecialidades(""); filtrar(); });
 $("filtros").addEventListener("submit", (e) => e.preventDefault());
-$("limpar").addEventListener("click", () => { busca.value = ""; categoria.value = ""; atualizarEspecialidades(""); mostrar(); });
+$("limpar").addEventListener("click", () => { busca.value = ""; categoria.value = ""; atualizarEspecialidades(""); filtrar(); });
 carregar();

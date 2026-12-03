@@ -7,3 +7,12 @@ window.ATS = {
   // WhatsApp oficial só com números, com DDI e DDD (ex.: 5571999999999). Vazio = não mostra.
   WHATSAPP: "",
 };
+
+// Mostra o WhatsApp oficial no rodapé quando o número estiver preenchido.
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.ATS.WHATSAPP) return;
+  for (const a of document.querySelectorAll("[data-whatsapp-oficial]")) {
+    a.href = `https://wa.me/${window.ATS.WHATSAPP}`;
+    a.hidden = false;
+  }
+});
