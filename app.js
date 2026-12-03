@@ -8,7 +8,8 @@ const CONFIG = window.ATS || {};
 const CONTADOR_URL = CONFIG.SCRIPT_URL || "";
 
 const $ = (id) => document.getElementById(id);
-const busca = $("busca"), categoria = $("categoria"), especialidade = $("especialidade");
+const busca = $("busca"), categoria = $("categoria"), especialidade = $("especialidade"), bairro = $("bairro");
+const TODA_SALVADOR = "Toda Salvador";
 let dados = [];
 const POR_PAGINA = 12; // a página não fica infinita no celular
 let limite = POR_PAGINA;
@@ -54,14 +55,18 @@ function carregar() {
 
 function converter(tabela) {
   const colunas = tabela.cols.map((c) => normalizar(c.label || ""));
-  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao"].map((n) => colunas.indexOf(n));
+  // "Bairros" é opcional: lista separada por vírgula, ou "Toda Salvador".
+  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao", "bairros"].map((n) => colunas.indexOf(n));
   if (posicao.slice(0, 4).includes(-1)) throw new Error("colunas não encontradas");
   return tabela.rows.map((linha) => {
-    const [cat, funcao, nome, telefone, obs] = posicao.map((i) => {
+    const [cat, funcao, nome, telefone, obs, bairrosTexto] = posicao.map((i) => {
       const celula = i < 0 ? null : linha.c[i];
       return celula ? String(celula.f ?? celula.v ?? "").trim() : "";
     });
-    return { cat, funcao, nome, telefone, obs, indice: normalizar([cat, funcao, nome, obs].join(" ")) };
+    const bairros = bairrosTexto.split(",").map((b) => b.trim()).filter(Boolean);
+    const todaCidade = bairros.some((b) => normalizar(b) === normalizar(TODA_SALVADOR));
+    return { cat, funcao, nome, telefone, obs, bairros: todaCidade ? [] : bairros, todaCidade,
+      indice: normalizar([cat, funcao, nome, obs, bairrosTexto].join(" ")) };
   }).filter((p) => p.nome);
 }
 
@@ -90,6 +95,7 @@ function iniciar() {
   const categorias = unicos(dados.map((p) => p.cat));
   opcoes(categoria, "Todas as categorias", categorias, url.get("categoria"));
   atualizarEspecialidades(url.get("especialidade"));
+  if (bairro) opcoes(bairro, "Todos os bairros", unicos(dados.flatMap((p) => p.bairros)), url.get("bairro"));
   $("atalhos").replaceChildren(...["", ...categorias].map((c) => {
     const b = el("button", c || "Todas");
     b.type = "button";
@@ -125,6 +131,7 @@ function cartao(p) {
   const item = el("li", "", "pessoa");
   item.append(el("h3", p.nome));
   if (p.obs) item.append(el("p", p.obs, "obs"));
+  if (p.todaCidade || p.bairros.length) item.append(el("p", `Atende: ${p.todaCidade ? TODA_SALVADOR : p.bairros.join(", ")}`, "obs"));
   item.append(el("p", p.telefone || "Sem telefone", "fone"));
   const c = contato(p.telefone);
   if (!c.tel) {
@@ -161,6 +168,7 @@ function mostrar() {
   const filtrados = dados.filter((p) =>
     (!categoria.value || p.cat === categoria.value) &&
     (!especialidade.value || p.funcao === especialidade.value) &&
+    (!bairro || !bairro.value || p.todaCidade || p.bairros.includes(bairro.value)) &&
     termos.every((t) => p.indice.includes(t)));
 
   const visiveis = filtrados.slice(0, limite);
@@ -195,13 +203,15 @@ function mostrar() {
   const url = new URLSearchParams();
   if (categoria.value) url.set("categoria", categoria.value);
   if (especialidade.value) url.set("especialidade", especialidade.value);
+  if (bairro && bairro.value) url.set("bairro", bairro.value);
   history.replaceState(null, "", url.size ? `?${url}` : location.pathname);
 }
 
 const filtrar = () => { limite = POR_PAGINA; mostrar(); };
 busca.addEventListener("input", filtrar);
 especialidade.addEventListener("change", filtrar);
+if (bairro) bairro.addEventListener("change", filtrar);
 categoria.addEventListener("change", () => { atualizarEspecialidades(""); filtrar(); });
 $("filtros").addEventListener("submit", (e) => e.preventDefault());
-$("limpar").addEventListener("click", () => { busca.value = ""; categoria.value = ""; atualizarEspecialidades(""); filtrar(); });
+$("limpar").addEventListener("click", () => { busca.value = ""; categoria.value = ""; if (bairro) bairro.value = ""; atualizarEspecialidades(""); filtrar(); });
 carregar();

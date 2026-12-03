@@ -41,9 +41,66 @@
       <label>Serviço que você faz
         <input name="funcao" required maxlength="60" placeholder="Ex.: Eletricista">
       </label>
-      <label class="inteiro">Bairros que atende <small>(opcional)</small>
-        <input name="bairros" maxlength="120" placeholder="Ex.: Itapuã, Stella Maris, Piatã">
-      </label>
+      <fieldset class="inteiro bairros-campo">
+        <legend>Bairros de Salvador que você atende</legend>
+        <label class="aceite"><input type="checkbox" name="toda_salvador"> <span>Atendo toda Salvador</span></label>
+        <input id="filtro-bairro" type="search" placeholder="Procure o bairro, ex.: Barra" autocomplete="off" aria-label="Procurar bairro">
+        <div id="lista-bairros" class="bairros-lista">
+          <label><input type="checkbox" name="bairro" value="Amaralina"> Amaralina</label>
+          <label><input type="checkbox" name="bairro" value="Armação"> Armação</label>
+          <label><input type="checkbox" name="bairro" value="Barra"> Barra</label>
+          <label><input type="checkbox" name="bairro" value="Barris"> Barris</label>
+          <label><input type="checkbox" name="bairro" value="Boca do Rio"> Boca do Rio</label>
+          <label><input type="checkbox" name="bairro" value="Bonfim"> Bonfim</label>
+          <label><input type="checkbox" name="bairro" value="Brotas"> Brotas</label>
+          <label><input type="checkbox" name="bairro" value="Cabula"> Cabula</label>
+          <label><input type="checkbox" name="bairro" value="Cajazeiras"> Cajazeiras</label>
+          <label><input type="checkbox" name="bairro" value="Calçada"> Calçada</label>
+          <label><input type="checkbox" name="bairro" value="Caminho das Árvores"> Caminho das Árvores</label>
+          <label><input type="checkbox" name="bairro" value="Campo Grande"> Campo Grande</label>
+          <label><input type="checkbox" name="bairro" value="Candeal"> Candeal</label>
+          <label><input type="checkbox" name="bairro" value="Canela"> Canela</label>
+          <label><input type="checkbox" name="bairro" value="Centro"> Centro</label>
+          <label><input type="checkbox" name="bairro" value="Centro Histórico"> Centro Histórico</label>
+          <label><input type="checkbox" name="bairro" value="Comércio"> Comércio</label>
+          <label><input type="checkbox" name="bairro" value="Costa Azul"> Costa Azul</label>
+          <label><input type="checkbox" name="bairro" value="Engenho Velho de Brotas"> Engenho Velho de Brotas</label>
+          <label><input type="checkbox" name="bairro" value="Federação"> Federação</label>
+          <label><input type="checkbox" name="bairro" value="Flamengo"> Flamengo</label>
+          <label><input type="checkbox" name="bairro" value="Garcia"> Garcia</label>
+          <label><input type="checkbox" name="bairro" value="Graça"> Graça</label>
+          <label><input type="checkbox" name="bairro" value="Horto Florestal"> Horto Florestal</label>
+          <label><input type="checkbox" name="bairro" value="Iguatemi"> Iguatemi</label>
+          <label><input type="checkbox" name="bairro" value="Imbuí"> Imbuí</label>
+          <label><input type="checkbox" name="bairro" value="Itaigara"> Itaigara</label>
+          <label><input type="checkbox" name="bairro" value="Itapuã"> Itapuã</label>
+          <label><input type="checkbox" name="bairro" value="Jardim Armação"> Jardim Armação</label>
+          <label><input type="checkbox" name="bairro" value="Liberdade"> Liberdade</label>
+          <label><input type="checkbox" name="bairro" value="Matatu"> Matatu</label>
+          <label><input type="checkbox" name="bairro" value="Narandiba"> Narandiba</label>
+          <label><input type="checkbox" name="bairro" value="Nazaré"> Nazaré</label>
+          <label><input type="checkbox" name="bairro" value="Ondina"> Ondina</label>
+          <label><input type="checkbox" name="bairro" value="Paralela"> Paralela</label>
+          <label><input type="checkbox" name="bairro" value="Patamares"> Patamares</label>
+          <label><input type="checkbox" name="bairro" value="Pernambués"> Pernambués</label>
+          <label><input type="checkbox" name="bairro" value="Piatã"> Piatã</label>
+          <label><input type="checkbox" name="bairro" value="Pituba"> Pituba</label>
+          <label><input type="checkbox" name="bairro" value="Ribeira"> Ribeira</label>
+          <label><input type="checkbox" name="bairro" value="Rio Vermelho"> Rio Vermelho</label>
+          <label><input type="checkbox" name="bairro" value="Saboeiro"> Saboeiro</label>
+          <label><input type="checkbox" name="bairro" value="Santa Cruz"> Santa Cruz</label>
+          <label><input type="checkbox" name="bairro" value="Stella Maris"> Stella Maris</label>
+          <label><input type="checkbox" name="bairro" value="Stiep"> Stiep</label>
+          <label><input type="checkbox" name="bairro" value="Sussuarana"> Sussuarana</label>
+          <label><input type="checkbox" name="bairro" value="São Caetano"> São Caetano</label>
+          <label><input type="checkbox" name="bairro" value="Tororó"> Tororó</label>
+          <label><input type="checkbox" name="bairro" value="Vale dos Barris"> Vale dos Barris</label>
+          <label><input type="checkbox" name="bairro" value="Vitória"> Vitória</label>
+        </div>
+        <label>Outros bairros <small>(se não achou na lista, separe por vírgula)</small>
+          <input name="outros_bairros" maxlength="120" placeholder="Ex.: Lauro de Freitas, Vilas do Atlântico">
+        </label>
+      </fieldset>
       <label class="inteiro">Fale do seu trabalho em uma frase <small>(aparece no site)</small>
         <textarea name="descricao" maxlength="140" placeholder="Ex.: Instalações e reparos elétricos residenciais, 10 anos de experiência."></textarea>
       </label>
@@ -56,7 +113,7 @@
       <label class="oculto" aria-hidden="true">Empresa <input name="empresa" tabindex="-1" autocomplete="off"></label>
       <label class="aceite inteiro">
         <input type="checkbox" name="aceite" required>
-        <span>Autorizo o Aqui Tem Salvador a publicar meu nome, serviço, bairros, descrição e WhatsApp no site, depois da aprovação. Sei que posso pedir para sair quando quiser. Li a <a href="privacidade.html">Política de Privacidade</a> e os <a href="termos.html">Termos de Uso</a>.</span>
+        <span>Autorizo o Aqui Tem Salvador a publicar meu nome, serviço, bairros atendidos, descrição e WhatsApp no site, depois da aprovação. Sei que posso pedir para sair quando quiser. Li a <a href="privacidade.html">Política de Privacidade</a> e os <a href="termos.html">Termos de Uso</a>.</span>
       </label>
       <button type="submit" class="enviar inteiro">Enviar cadastro</button>
       <p id="status" class="status inteiro" role="status"></p>

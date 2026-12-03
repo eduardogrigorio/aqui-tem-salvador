@@ -16,7 +16,7 @@ h1{font:400 clamp(34px,6vw,64px)/1.05 Sora,sans-serif;letter-spacing:-1.5px;colo
 h1 span,h1 strong{display:block}
 h1 strong{color:var(--laranja);font-weight:600}
 .hero p{margin:16px 0 32px}
-.filtros{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:16px;align-items:end;position:relative;z-index:1}
+.filtros{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr auto;gap:16px;align-items:end;position:relative;z-index:1}
 label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--body);min-width:0}
 input,select,button{font:inherit;height:44px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:var(--ink);padding:0 14px;width:100%;min-width:0}
 input:focus,select:focus{outline:0;border-color:var(--laranja);box-shadow:0 0 0 3px rgba(244,123,32,.2)}
@@ -83,3 +83,11 @@ textarea:focus{outline:0;border-color:var(--laranja);box-shadow:0 0 0 3px rgba(2
 .contatos p{color:var(--muted);font-size:13px}
 .contato[hidden]{display:none}
 .contato span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bairros-lista{display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow-y:auto;padding:4px 0}
+.bairros-lista label{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--linha);border-radius:10px;background:var(--card);font-weight:500;color:var(--body);cursor:pointer}
+.bairros-lista input{width:16px;height:16px;accent-color:var(--laranja)}
+.bairros-lista label:has(input:checked){border-color:var(--laranja);color:var(--ink)}
+.bairros-lista[aria-disabled=true]{opacity:.4;pointer-events:none}
+.bairros-campo{border:0;display:grid;gap:12px;min-width:0}
+.bairros-campo legend{font-size:13px;font-weight:500;color:var(--body);margin-bottom:6px}
+.bairros-lista label[hidden]{display:none}
