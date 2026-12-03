@@ -95,3 +95,5 @@ textarea:focus{outline:0;border-color:var(--laranja);box-shadow:0 0 0 3px rgba(2
 .bairros-campo{border:0;display:grid;gap:12px;min-width:0}
 .bairros-campo legend{font-size:13px;font-weight:500;color:var(--body);margin-bottom:6px}
 .bairros-lista label[hidden]{display:none}
+.selo{align-self:flex-start;font-size:12px;font-weight:600;color:var(--laranja);border:1px solid var(--laranja);border-radius:999px;padding:2px 10px;margin-bottom:2px}
+.pessoa:has(.selo){border-color:rgba(244,123,32,.45)}

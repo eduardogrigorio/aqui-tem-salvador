@@ -56,18 +56,21 @@ function carregar() {
 function converter(tabela) {
   const colunas = tabela.cols.map((c) => normalizar(c.label || ""));
   // "Bairros" é opcional: lista separada por vírgula, ou "Toda Salvador".
-  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao", "bairros", "instagram"].map((n) => colunas.indexOf(n));
+  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao", "bairros", "instagram", "destaque"].map((n) => colunas.indexOf(n));
   if (posicao.slice(0, 4).includes(-1)) throw new Error("colunas não encontradas");
   return tabela.rows.map((linha) => {
-    const [cat, funcao, nome, telefone, obs, bairrosTexto, instagramTexto] = posicao.map((i) => {
+    const [cat, funcao, nome, telefone, obs, bairrosTexto, instagramTexto, destaqueTexto] = posicao.map((i) => {
       const celula = i < 0 ? null : linha.c[i];
       return celula ? String(celula.f ?? celula.v ?? "").trim() : "";
     });
     const bairros = bairrosTexto.split(",").map((b) => b.trim()).filter(Boolean);
     const todaCidade = bairros.some((b) => normalizar(b) === normalizar(TODA_SALVADOR));
     return { cat, funcao, nome, telefone, obs, bairros: todaCidade ? [] : bairros, todaCidade, instagram: perfilInstagram(instagramTexto),
+      destaque: ["sim", "s", "x", "1", "destaque"].includes(normalizar(destaqueTexto)),
       indice: normalizar([cat, funcao, nome, obs, bairrosTexto].join(" ")) };
-  }).filter((p) => p.nome);
+  }).filter((p) => p.nome)
+    // Destaques primeiro; o resto mantém a ordem da planilha.
+    .map((p, i) => ({ p, i })).sort((a, b) => (b.p.destaque - a.p.destaque) || (a.i - b.i)).map((x) => x.p);
 }
 
 // Aceita "@perfil", "perfil" ou o link completo; devolve só o nome do perfil.
@@ -146,6 +149,7 @@ function comIcone(a, icone) {
 
 function cartao(p) {
   const item = el("li", "", "pessoa");
+  if (p.destaque) item.append(el("span", "Destaque", "selo"));
   item.append(el("h3", p.nome));
   if (p.obs) item.append(el("p", p.obs, "obs"));
   if (p.todaCidade || p.bairros.length) item.append(el("p", `Atende: ${p.todaCidade ? TODA_SALVADOR : p.bairros.join(", ")}`, "obs"));
