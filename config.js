@@ -5,7 +5,7 @@ window.ATS = {
   // Canal oficial de contato.
   EMAIL: "contato@aquitemsalvador.com.br",
   // WhatsApp oficial só com números, com DDI e DDD (ex.: 5571999999999). Vazio = não mostra.
-  WHATSAPP: "",
+  WHATSAPP: "5571988003296",
 };
 
 // Mostra o WhatsApp oficial no rodapé quando o número estiver preenchido.
