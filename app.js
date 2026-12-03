@@ -56,18 +56,24 @@ function carregar() {
 function converter(tabela) {
   const colunas = tabela.cols.map((c) => normalizar(c.label || ""));
   // "Bairros" é opcional: lista separada por vírgula, ou "Toda Salvador".
-  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao", "bairros"].map((n) => colunas.indexOf(n));
+  const posicao = ["categoria", "funcao", "nome", "telefone", "observacao", "bairros", "instagram"].map((n) => colunas.indexOf(n));
   if (posicao.slice(0, 4).includes(-1)) throw new Error("colunas não encontradas");
   return tabela.rows.map((linha) => {
-    const [cat, funcao, nome, telefone, obs, bairrosTexto] = posicao.map((i) => {
+    const [cat, funcao, nome, telefone, obs, bairrosTexto, instagramTexto] = posicao.map((i) => {
       const celula = i < 0 ? null : linha.c[i];
       return celula ? String(celula.f ?? celula.v ?? "").trim() : "";
     });
     const bairros = bairrosTexto.split(",").map((b) => b.trim()).filter(Boolean);
     const todaCidade = bairros.some((b) => normalizar(b) === normalizar(TODA_SALVADOR));
-    return { cat, funcao, nome, telefone, obs, bairros: todaCidade ? [] : bairros, todaCidade,
+    return { cat, funcao, nome, telefone, obs, bairros: todaCidade ? [] : bairros, todaCidade, instagram: perfilInstagram(instagramTexto),
       indice: normalizar([cat, funcao, nome, obs, bairrosTexto].join(" ")) };
   }).filter((p) => p.nome);
+}
+
+// Aceita "@perfil", "perfil" ou o link completo; devolve só o nome do perfil.
+function perfilInstagram(texto) {
+  const m = String(texto || "").trim().match(/^(?:https?:\/\/)?(?:www\.)?(?:instagram\.com\/)?@?([A-Za-z0-9._]{1,30})\/?$/);
+  return m ? m[1] : "";
 }
 
 function falhou() {
@@ -127,12 +133,24 @@ function linkReportar(p) {
   return a;
 }
 
+// Ícones simples (genéricos, não são os logotipos oficiais).
+const ICONES = {
+  fone: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+  zap: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></svg>',
+  insta: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+};
+function comIcone(a, icone) {
+  a.insertAdjacentHTML("afterbegin", ICONES[icone]);
+  return a;
+}
+
 function cartao(p) {
   const item = el("li", "", "pessoa");
   item.append(el("h3", p.nome));
   if (p.obs) item.append(el("p", p.obs, "obs"));
   if (p.todaCidade || p.bairros.length) item.append(el("p", `Atende: ${p.todaCidade ? TODA_SALVADOR : p.bairros.join(", ")}`, "obs"));
   item.append(el("p", p.telefone || "Sem telefone", "fone"));
+
   const c = contato(p.telefone);
   if (!c.tel) {
     if (p.telefone) item.append(el("p", "Número incompleto: confirme antes de ligar.", "aviso"));
@@ -150,12 +168,18 @@ function cartao(p) {
     // A mensagem pronta mostra ao profissional que o cliente veio do Aqui Tem Salvador.
     const servico = p.funcao ? ` Preciso de um serviço de ${p.funcao.toLowerCase()}.` : "";
     const msg = encodeURIComponent(`Olá, ${p.nome}! Vi seu contato no *Aqui Tem Salvador* (aquitemsalvador.com.br).${servico}`);
-    const a = link("WhatsApp", `https://wa.me/${c.zap}?text=${msg}`, "zap");
+    const a = comIcone(link("WhatsApp", `https://wa.me/${c.zap}?text=${msg}`, "zap"), "zap");
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.addEventListener("click", () => registrarClique("whatsapp", p));
   }
-  link("Ligar", `tel:${c.tel}`).addEventListener("click", () => registrarClique("ligar", p));
+  comIcone(link("Ligar", `tel:${c.tel}`, "ligar"), "fone").addEventListener("click", () => registrarClique("ligar", p));
+  if (p.instagram) {
+    const insta = comIcone(link("Instagram", `https://instagram.com/${p.instagram}`, "insta"), "insta");
+    insta.target = "_blank";
+    insta.rel = "noopener noreferrer";
+    insta.addEventListener("click", () => registrarClique("instagram", p));
+  }
   item.append(acoes);
   const reportar = linkReportar(p);
   if (reportar) item.append(reportar);

@@ -35,9 +35,13 @@ button{cursor:pointer;font-size:14px;font-weight:600;background:transparent}
 .obs{font-size:14px;color:var(--body)}
 .fone{font:600 20px Sora,sans-serif;color:var(--ink)}
 .acoes{display:flex;gap:8px;margin-top:auto;padding-top:10px}
-.acoes a{flex:1;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--linha);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
-.acoes a.zap{background:var(--laranja);border-color:var(--laranja);color:var(--fundo)}
-.acoes a.zap:active{background:var(--laranja-ativo)}
+.acoes a{flex:1;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid var(--linha);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.acoes a.zap{background:#25d366;border-color:#25d366;color:#0d0d0d}
+.acoes a.zap:active{background:#1da851}
+.acoes a.ligar{background:var(--laranja);border-color:var(--laranja);color:var(--fundo)}
+.acoes a.ligar:active{background:var(--laranja-ativo)}
+.acoes a.insta{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);border:0;color:#fff}
+.acoes a.insta:active{filter:brightness(.9)}
 .aviso{font-size:13px;color:#e8a02a}
 .erro button{width:auto;margin-top:12px;border-color:var(--laranja)}
 footer{border-top:1px solid var(--linha);font-size:14px;color:#a8a8a8}
@@ -78,8 +82,8 @@ textarea:focus{outline:0;border-color:var(--laranja);box-shadow:0 0 0 3px rgba(2
 .contato{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--linha);border-radius:10px;background:var(--card);color:var(--ink)!important;font-weight:600;font-size:14px}
 .contato span{overflow-wrap:anywhere}
 .contato:hover{border-color:var(--laranja)}
-.contato-zap{background:var(--laranja);border-color:var(--laranja);color:var(--fundo)!important}
-.contato-zap:hover{background:var(--laranja-ativo)}
+.contato-zap{background:#25d366;border-color:#25d366;color:#0d0d0d!important}
+.contato-zap:hover{background:#1da851}
 .contatos p{color:var(--muted);font-size:13px}
 .contato[hidden]{display:none}
 .contato span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

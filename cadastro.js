@@ -3,7 +3,7 @@
 const CONFIG = window.ATS || {};
 const form = document.getElementById("cadastro");
 const status = document.getElementById("status");
-const VERSAO_ACEITE = "2026-12-02";
+const VERSAO_ACEITE = "2026-12-02b"; // inclui Instagram e bairros na autorização
 
 function avisar(texto) { status.textContent = texto; }
 
