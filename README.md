@@ -15,4 +15,9 @@ Os contatos ficam visíveis para qualquer visitante, assim como a coluna `Observ
 Publique apenas dados de quem autorizou a divulgação (LGPD) e atenda pedidos de remoção.
 
 ## Arquivos
-`index.html`, `style.css`, `app.js`, `logo.svg`
+- `index.html`, `style.css`, `app.js`, `logo.svg` — busca de profissionais
+- `cadastro.html`, `cadastro.js` — cadastro de profissional (passa por aprovação antes de aparecer)
+- `privacidade.html`, `termos.html` — páginas legais
+- `config.js` — URL do script de cadastro/cliques e contatos oficiais
+- `fontes/` — fontes Manrope e Sora (licença SIL OFL)
+- `og-image.png`, `sitemap.xml`, `robots.txt` — prévia de link e indexação

@@ -2,9 +2,10 @@
 const PLANILHA_ID = "1AX96gAjMSfEV1EvBvMt38_6pv-PEqmiUCEk4KDe_WBY";
 const ABA = "Contatos";
 
-// Contador de cliques (Google Apps Script do dono). Vazio = contador desligado.
-// Registra só: data/hora, tipo (whatsapp/ligar), profissional, função e categoria. Nada do visitante.
-const CONTADOR_URL = "";
+// Contador de cliques e contatos oficiais vêm de config.js.
+// O contador registra só: data/hora, tipo (whatsapp/ligar), profissional, função e categoria. Nada do visitante.
+const CONFIG = window.ATS || {};
+const CONTADOR_URL = CONFIG.SCRIPT_URL || "";
 
 const $ = (id) => document.getElementById(id);
 const busca = $("busca"), categoria = $("categoria"), especialidade = $("especialidade");
@@ -104,6 +105,20 @@ function registrarClique(tipo, p) {
   } catch (e) { /* o contato abre normalmente mesmo se o registro falhar */ }
 }
 
+// "Reportar problema": abre WhatsApp oficial (ou e-mail) já citando o profissional.
+function linkReportar(p) {
+  const texto = `Quero reportar um problema com o contato de ${p.nome} (${p.funcao}) no Aqui Tem Salvador: `;
+  let href = "";
+  if (CONFIG.WHATSAPP) href = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(texto)}`;
+  else if (CONFIG.EMAIL) href = `mailto:${CONFIG.EMAIL}?subject=${encodeURIComponent("Reportar problema: " + p.nome)}&body=${encodeURIComponent(texto)}`;
+  if (!href) return null;
+  const a = el("a", "Reportar problema", "reportar");
+  a.href = href;
+  if (CONFIG.WHATSAPP) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+  a.setAttribute("aria-label", `Reportar problema com o contato de ${p.nome}`);
+  return a;
+}
+
 function cartao(p) {
   const item = el("li", "", "pessoa");
   item.append(el("h3", p.nome));
@@ -133,6 +148,8 @@ function cartao(p) {
   }
   link("Ligar", `tel:${c.tel}`).addEventListener("click", () => registrarClique("ligar", p));
   item.append(acoes);
+  const reportar = linkReportar(p);
+  if (reportar) item.append(reportar);
   return item;
 }
 

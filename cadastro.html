@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro de profissional: Aqui Tem Salvador</title>
+<meta name="description" content="Presta serviço em Salvador? Cadastre-se de graça no Aqui Tem Salvador e receba clientes direto no seu WhatsApp.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://aquitemsalvador.com.br/cadastro.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Profissional de Salvador? Apareça no Aqui Tem Salvador.">
+<meta property="og:description" content="Cadastro gratuito. Clientes falam direto com você pelo WhatsApp.">
+<meta property="og:url" content="https://aquitemsalvador.com.br/cadastro.html">
+<meta property="og:image" content="https://aquitemsalvador.com.br/og-image.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo wrap">
+  <a class="marca" href="./"><img src="logo.svg" alt="" width="40" height="40"><span>aqui tem <b>Salvador</b></span></a>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1><span>Presta serviço em Salvador?</span> <strong>Apareça aqui.</strong></h1>
+      <p>Cadastro gratuito. Os clientes falam direto com você pelo WhatsApp. Cada cadastro é conferido antes de aparecer no site, porque quem contrata vai receber você em casa.</p>
+    </div>
+  </section>
+  <section class="wrap resultados">
+    <form id="cadastro" class="cadastro" novalidate>
+      <label>Nome que vai aparecer no site
+        <input name="nome" required maxlength="80" autocomplete="name" placeholder="Ex.: João Eletricista">
+      </label>
+      <label>WhatsApp com DDD
+        <input name="whatsapp" required type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(71) 99999-9999">
+      </label>
+      <label>Categoria
+        <input name="categoria" required maxlength="60" placeholder="Ex.: Reformas e reparos">
+      </label>
+      <label>Serviço que você faz
+        <input name="funcao" required maxlength="60" placeholder="Ex.: Eletricista">
+      </label>
+      <label class="inteiro">Bairros que atende <small>(opcional)</small>
+        <input name="bairros" maxlength="120" placeholder="Ex.: Itapuã, Stella Maris, Piatã">
+      </label>
+      <label class="inteiro">Fale do seu trabalho em uma frase <small>(aparece no site)</small>
+        <textarea name="descricao" maxlength="140" placeholder="Ex.: Instalações e reparos elétricos residenciais, 10 anos de experiência."></textarea>
+      </label>
+      <label class="inteiro">Instagram <small>(opcional)</small>
+        <input name="instagram" maxlength="60" placeholder="@seuperfil">
+      </label>
+      <label class="inteiro">Referências <small>(opcional, não aparece no site: nome e telefone de 1 ou 2 clientes que já atendeu e que concordaram em ser contatados)</small>
+        <textarea name="referencias" maxlength="300"></textarea>
+      </label>
+      <label class="oculto" aria-hidden="true">Empresa <input name="empresa" tabindex="-1" autocomplete="off"></label>
+      <label class="aceite inteiro">
+        <input type="checkbox" name="aceite" required>
+        <span>Autorizo o Aqui Tem Salvador a publicar meu nome, serviço, bairros, descrição e WhatsApp no site, depois da aprovação. Sei que posso pedir para sair quando quiser. Li a <a href="privacidade.html">Política de Privacidade</a> e os <a href="termos.html">Termos de Uso</a>.</span>
+      </label>
+      <button type="submit" class="enviar inteiro">Enviar cadastro</button>
+      <p id="status" class="status inteiro" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer class="wrap">
+  <p>Aqui Tem Salvador apenas reúne contatos. Não verificamos nem garantimos os serviços: peça referências e combine preço antes de contratar.</p>
+  <p>Para corrigir ou remover um contato, escreva para <a href="mailto:contato@aquitemsalvador.com.br">contato@aquitemsalvador.com.br</a>.</p>
+  <nav aria-label="Links do site"><a href="./">Buscar profissionais</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav>
+</footer>
+<script src="config.js"></script>
+<script src="cadastro.js"></script>
+</body>
+</html>
